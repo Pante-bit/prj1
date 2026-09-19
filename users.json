@@ -1,8 +1,23 @@
 [
   {
+    "id": 1,
     "username": "Simone",
     "email": "simone@mail.com",
     "password": "12345",
     "ruolo": "Studente"
+  },
+  {
+    "id": 2,
+    "username": "Trevor",
+    "email": "trev@mail.com",
+    "password": "4455",
+    "ruolo": "Terrorista"
+  },
+  {
+    "id": 3,
+    "username": "Gio",
+    "email": "giosuper23@mail.com",
+    "password": "6969",
+    "ruolo": "Narcotrafficante"
   }
 ]

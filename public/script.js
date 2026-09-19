@@ -15,7 +15,7 @@ if(loginButton)
 
 if(submitLoginButton){
     submitLoginButton.addEventListener("click", async () => {
-    const email = document.getElementById("email").value;
+    const loginIdentifier = document.getElementById("loginIdentifier").value; //uso una sola variabile per email e username
     const password = document.getElementById("password").value;
 
     const response = await fetch("/api/login", {
@@ -24,7 +24,7 @@ if(submitLoginButton){
             "Content-Type": "application/json"
         },
         body: JSON.stringify({
-            email,
+            loginIdentifier,
             password
         })
     });

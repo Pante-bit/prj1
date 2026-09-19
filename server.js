@@ -45,8 +45,10 @@ app.post("/api/register", (req, res) => {
     password, 
     ruolo
   } = req.body;
+  const nuovoId = utenti.length + 1;
 
   utenti.push({
+    id: nuovoId,
     username,
     email,
     password,
@@ -66,6 +68,29 @@ app.post("/api/register", (req, res) => {
     success: true,
     message: "Utente registrato"
   });
+});
+
+
+app.post("/api/login", (req, res) => {
+  const {loginIdentifier, password} = req.body;
+  const utente = utenti.find(
+    u=> (u.email == loginIdentifier ||
+    u.username == loginIdentifier) &&
+    u.password == password
+  );
+
+  if(utente){
+    res.json({
+      success: true,
+      message: "Login effettuato"
+    });
+  }
+  else {
+    res.json({
+      success: false,
+      message: "Credenziali non valide"
+    });
+  }
 });
 
 
@@ -92,26 +117,6 @@ async function verifyPassword(inputPassword, storedHash){
   return match;
 }
 
-app.post("/api/login", (req, res) => {
-  const {email, password} = req.body;
-  const utente = utenti.find(
-    u=> u.email ==email &&
-    u.password == password
-  );
-
-  if(utente){
-    res.json({
-      success: true,
-      message: "Benvenuto"
-    });
-  }
-  else {
-    res.json({
-      success: false,
-      message: "Credenziali non valide"
-    });
-  }
-});
 
 //ora che ha fatto login, ricevi data e orario
 //controlla se disponibile e inserisci nel  database 
