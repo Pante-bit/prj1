@@ -1,5 +1,8 @@
 const registrationButton = document.getElementById("registrationButton")
 const loginButton = document.getElementById("loginButton")
+const submitLoginButton = document.getElementById("submitLogin")
+const submitRegistrationButton = document.getElementById("submitRegistration")
+const personalButton = document.getElementById("personalButton")
 const bookButton = document.getElementById("bookButton")
 const deleteButton = document.getElementById("deleteButton")
 
@@ -10,7 +13,6 @@ if(loginButton)
     });
 }
 
-const submitLoginButton = document.getElementById("submitLogin")
 if(submitLoginButton){
     submitLoginButton.addEventListener("click", async () => {
     const email = document.getElementById("email").value;
@@ -35,14 +37,12 @@ if(submitLoginButton){
 });
 }
 
-
 if(registrationButton){
     registrationButton.addEventListener("click", () => {
         window.location.href = "register.html";
     });
 }
 
-const submitRegistrationButton = document.getElementById("submitRegistration")
 if(submitRegistrationButton){
     submitRegistrationButton.addEventListener("click", async () => { 
 
