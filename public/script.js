@@ -80,7 +80,7 @@ if(deleteButton){
     
 }
 
-if(peronalnButton){
+if(personalButton){
     personalButton.addEventListener("click", () => {
         window.location.href = "mieRisorse.html";
     });
