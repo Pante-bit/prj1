@@ -1,0 +1,15 @@
+# Dipendenze npm
+node_modules/
+
+# Variabili d'ambiente
+.env
+
+# Log
+*.log
+
+# File temporanei
+.DS_Store
+Thumbs.db
+
+# Configurazioni editor
+.vscode/
