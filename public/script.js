@@ -80,6 +80,12 @@ if(deleteButton){
     
 }
 
+if(peronalnButton){
+    personalButton.addEventListener("click", () => {
+        window.location.href = "mieRisorse.html";
+    });
+}
+
 //id numerico che incrementa
 //username dopo registrazione
 //login con (username o email) e password

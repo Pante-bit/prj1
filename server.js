@@ -20,6 +20,55 @@ app.use(express.static(path.join(__dirname, "public")));
 app.get("/api/resources", (req, res) => {});
 app.get("/api/myBookings", (req, res) => {});
 
+const fs = require("fs"); //creare utenti persistenti
+let utenti = []
+try{
+  utenti = JSON.parse(
+    fs.readFileSync(
+      "users.json",
+      "utf8"
+    )
+  );
+} catch {
+  utenti = [];
+}
+
+//ricevi username+emil+password+ruolo
+//sono validi?
+//hash della psw
+//salvi utente nel database
+
+app.post("/api/register", (req, res) => {
+  const { 
+    username,
+    email, 
+    password, 
+    ruolo
+  } = req.body;
+
+  utenti.push({
+    username,
+    email,
+    password,
+    ruolo
+  });
+
+  fs.writeFileSync(
+    "users.json",
+    JSON.stringify(
+      utenti,
+      null,
+      2
+    )
+  );
+
+  res.json({
+    success: true,
+    message: "Utente registrato"
+  });
+});
+
+
 //hash è un random fino a 99999999?
 //e associ al username
 //npm install bcrypt
@@ -62,33 +111,6 @@ app.post("/api/login", (req, res) => {
       message: "Credenziali non valide"
     });
   }
-});
-
-//ricevi username+emil+password+ruolo
-//sono validi?
-//hash della psw
-//salvi utente nel database
-
-app.post("/api/register", (req, res) => {
-  const { 
-    username, 
-    ruolo,
-    email, 
-    password 
-  } = req.body;
-
-  utenti.push({
-    username,
-    ruolo,
-    email,
-    password
-  });
-  console.log(utenti); //da togliere
-
-  res.json({
-    success: true,
-    message: "Utente registrato"
-  });
 });
 
 //ora che ha fatto login, ricevi data e orario
