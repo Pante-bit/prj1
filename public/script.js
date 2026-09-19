@@ -72,18 +72,18 @@ if(submitRegistrationButton){
 });
 }
 
+if(personalButton){
+    personalButton.addEventListener("click", () => {
+        window.location.href = "mieRisorse.html";
+    });
+}
+
 if(bookButton){
 
 }
 
 if(deleteButton){
     
-}
-
-if(personalButton){
-    personalButton.addEventListener("click", () => {
-        window.location.href = "mieRisorse.html";
-    });
 }
 
 //id numerico che incrementa
