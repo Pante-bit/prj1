@@ -3,8 +3,8 @@ const loginButton = document.getElementById("loginButton")
 const submitLoginButton = document.getElementById("submitLogin")
 const submitRegistrationButton = document.getElementById("submitRegistration")
 const personalButton = document.getElementById("personalButton")
-const bookButton = document.getElementById("bookButton")
-const deleteButton = document.getElementById("deleteButton")
+const bookButtons = document.querySelectorAll(".bookButton")
+const deleteButtons = document.querySelectorAll(".deleteButton")
 
 if(loginButton)
 {
@@ -32,6 +32,10 @@ if(submitLoginButton){
     alert(data.message);
 
     if(data.success){
+        localStorage.setItem(
+            "utente",
+            loginIdentifier
+        );
         window.location.href = "risorse.html";
     }
 });
@@ -67,6 +71,7 @@ if(submitRegistrationButton){
     alert(data.message);
 
     if(data.success){
+        localStorage.setItem("utente", loginIdentifier);
         window.location.href = "risorse.html";
     }
 });
@@ -78,13 +83,53 @@ if(personalButton){
     });
 }
 
-if(bookButton){
+bookButtons.forEach((bookButton) => {
+    bookButton.addEventListener("click", async (event) => {
+        event.preventDefault();
 
-}
+        const card = bookButton.closest(".card");
+        const titolo = card.querySelector(".titolo").textContent.trim();
+        const descrizione = card.querySelector(".descrizione").textContent.trim();
+        const utente = localStorage.getItem("utente");
 
-if(deleteButton){
-    
-}
+        if (!utente) {
+            alert("Devi effettuare il login prima di prenotare");
+            window.location.href = "login.html";
+            return;
+        }
+
+        try {
+            const response = await fetch("/api/bookings", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    utente,
+                    titolo,
+                    descrizione
+                })
+            });
+
+            const data = await response.json();
+
+            alert(data.message);
+
+            if (response.ok && data.success) {
+                window.location.href = "mieRisorse.html";
+            }
+        } catch (error) {
+            console.error("Errore durante la prenotazione:", error);
+            alert("Impossibile registrare la prenotazione");
+        }
+    });
+});
+
+deleteButtons.forEach((deleteButton) => {
+    deleteButton.addEventListener("click", () => {
+        window.location.href = "risorse.html";
+    });
+});
 
 //id numerico che incrementa
 //username dopo registrazione

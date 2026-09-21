@@ -13,6 +13,8 @@
 const express = require("express");
 const path = require("path");
 const app = express();
+const usersFile = path.join(__dirname, "users.json");
+const bookingsFile = path.join(__dirname, "prenotazioni.json");
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
@@ -25,7 +27,7 @@ let utenti = []
 try{
   utenti = JSON.parse(
     fs.readFileSync(
-      "users.json",
+      usersFile,
       "utf8"
     )
   );
@@ -33,10 +35,14 @@ try{
   utenti = [];
 }
 
-//ricevi username+emil+password+ruolo
-//sono validi?
-//hash della psw
-//salvi utente nel database
+let prenotazioni = [];
+try {
+  prenotazioni = JSON.parse(
+    fs.readFileSync(bookingsFile, "utf8")
+  );
+} catch {
+  prenotazioni = [];
+}
 
 app.post("/api/register", (req, res) => {
   const { 
@@ -56,7 +62,7 @@ app.post("/api/register", (req, res) => {
   });
 
   fs.writeFileSync(
-    "users.json",
+    usersFile,
     JSON.stringify(
       utenti,
       null,
@@ -97,7 +103,8 @@ app.post("/api/login", (req, res) => {
 //hash è un random fino a 99999999?
 //e associ al username
 //npm install bcrypt
-const bcrypt = require('bcrypt');
+
+/*const bcrypt = require('bcrypt');
 const saltRounds = 10;
 async function hashPassword(password){ //crea hash da psw
   return await bcrypt.hash(password, saltRounds);
@@ -115,15 +122,51 @@ async function createUser(username, password){ //funzione che associa username e
 async function verifyPassword(inputPassword, storedHash){
   const math = await bcrypt.compare(inputPassword, storedHash);
   return match;
-}
+}*/
 
 
 //ora che ha fatto login, ricevi data e orario
 //controlla se disponibile e inserisci nel  database 
 
-app.post("/api/bookings", (req, res) => {});
+app.post("/api/bookings", (req, res) => {
+  const {
+    utente,
+    titolo,
+    descrizione
+  } = req.body;
 
-app.delete("/api/bookings/:id", (req, res) => {});
+  if (!utente || !titolo || !descrizione) {
+    return res.status(400).json({
+      success: false,
+      message: "Dati della prenotazione incompleti"
+    });
+  }
+
+  prenotazioni.push({
+    id: prenotazioni.length + 1,
+    utente,
+    titolo,
+    descrizione
+  });
+
+  fs.writeFileSync(
+    bookingsFile,
+    JSON.stringify(
+      prenotazioni,
+      null,
+      2
+    )
+  );
+
+  res.json({
+    success: true,
+    message: "Prenotazione registrata"
+  });
+});
+
+app.delete("/api/bookings/:id", (req, res) => {
+
+});
 
 app.listen(3000, () => {
   console.log(`Server attivo sulla porta 3000`);
