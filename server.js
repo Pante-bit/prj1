@@ -11,119 +11,130 @@
 //visualizza prenotazioni  GET /bookings
 
 const express = require("express");
-const path = require("path");
+const session = require("express-session");
+const bcrypt = require("bcrypt");
+const sqlite = require("sqlite");
+const sqlite3 = require("sqlite3");
+
 const app = express();
-const usersFile = path.join(__dirname, "users.json");
-const bookingsFile = path.join(__dirname, "prenotazioni.json");
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static("public"));
+app.use(session({ secret: "chiave-segreta" }));
 
-app.get("/api/resources", (req, res) => {});
-app.get("/api/myBookings", (req, res) => {});
+//database persistente
 
-const fs = require("fs"); //creare utenti persistenti
-let utenti = []
-try{
-  utenti = JSON.parse(
-    fs.readFileSync(
-      usersFile,
-      "utf8"
-    )
-  );
-} catch {
-  utenti = [];
+let db;
+(async () => {
+  db = await sqlite.open({
+    filename: "./database.db",
+    driver: sqlite3.Database
+  });
+  
+  //crea tabella utenti sql
+  await db.run(`CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    ruolo TEXT NOT NULL DEFAULT 'user'
+  )`);
+  
+  //creo admin
+  const admin = await db.get("SELECT * FROM users WHERE username = ?", ["admin"]);
+  if (!admin) {
+    const hashed = await bcrypt.hash("admin", 10);
+    await db.run("INSERT INTO users (username, email, password, ruolo) VALUES (?, ?, ?, ?)", 
+      ["admin", "admin@example.com", hashed, "admin"]);
+  }
+   console.log("Database pronto!");
+})();
+
+//creo middleware, controlli tra host e server con autentificazioni
+
+function isAuthenticated(req, res, next) {
+  if (req.session.username) {
+    return res.status(401).send("Non sei autenticato, fai il login");
+  }
+  next();
+}
+//se non trova username, user senza login, 401, return
+//altrimenti next, controlli se e admin
+  
+function isAdmin(req, res, next) {
+  if (req.session.ruolo !== "admin") {
+    return res.status(403).send("Non sei autorizzato");
+  }
+  next();
 }
 
-let prenotazioni = [];
-try {
-  prenotazioni = JSON.parse(
-    fs.readFileSync(bookingsFile, "utf8")
-  );
-} catch {
-  prenotazioni = [];
-}
+app.post("/api/register", async (req, res) => {
+  const {username, email, password, ruolo} = req.body;
 
-app.post("/api/register", (req, res) => {
-  const { 
-    username,
-    email, 
-    password, 
-    ruolo
-  } = req.body;
-  const nuovoId = utenti.length + 1;
+  //se maca datp, errore
 
-  utenti.push({
-    id: nuovoId,
-    username,
-    email,
-    password,
-    ruolo
-  });
+  if (!username || !email || !password) {
+    return res.status(400).send("Compila tutti i campi");
 
-  fs.writeFileSync(
-    usersFile,
-    JSON.stringify(
-      utenti,
-      null,
-      2
-    )
+    //gestione duplicati, gia esistenti
+  const esistente = utenti.find(u => u.username === username || u.email === email);
+  if(esistente)
+    return res.status(400).send("Username o email già esistenti");
+  }
+
+  //hash della pasword
+  const hashed = await bcrypt.hash(password, 10);
+
+  //nuovi utenti sono user non admin
+  utenti.push({ id: nuovoId, username, email, password: hashed, ruolo: "user" });
+
+  //sessioni
+  const utente = await db.get("SELECT * FROM users WHERE username = ?", [username]);
+  req.session.user.id = utente.id;
+  req.session.username = username;
+  req.session.ruolo = "user";
+  res.send("Registrazione completata");
+
+  //database per utente persistente
+  await db.run("INSERT INTO users (username, email, password, ruolo) VALUES (?, ?, ?, ?)",
+    [username, email, hashed, "user"]
   );
 
-  res.json({
-    success: true,
-    message: "Utente registrato"
-  });
+  res.send("Registrazione completata");
 });
 
 
 app.post("/api/login", (req, res) => {
-  const {loginIdentifier, password} = req.body;
-  const utente = utenti.find(
-    u=> (u.email == loginIdentifier ||
-    u.username == loginIdentifier) &&
-    u.password == password
-  );
-
-  if(utente){
-    res.json({
-      success: true,
-      message: "Login effettuato"
-    });
+  const utente = await db.get("SELECT * FROM users WHERE username = ? OR email = ?", [loginIdrntifier, loginIdentifier]);
+  //confronta senza decifrare hash
+  if (utente && await bcrypt.compare(password, utente.password)){
+    req.session.user.id = utente.id;
+    req.session.username = utente.username;
+    req.session.ruolo = utente.ruolo;
+    return res.send("Login effettuato");
   }
-  else {
-    res.json({
-      success: false,
-      message: "Credenziali non valide"
-    });
-  }
+  res.status(401).send("Username o password errati");
 });
+
+
+//logout
+app.post("/api/logout", (req, res) => {
+  req.session.userId = null;
+  req.session.username = null;
+  req.session.ruolo = null;
+  res.send("Logout effettuato");
+});
+
+//who am i?
+app.get("/api/me", (req, res) => {
+  res.json({username: req.session.username, ruolo: req.session.ruolo
+  });
+}
 
 
 //hash è un random fino a 99999999?
 //e associ al username
 //npm install bcrypt
-
-/*const bcrypt = require('bcrypt');
-const saltRounds = 10;
-async function hashPassword(password){ //crea hash da psw
-  return await bcrypt.hash(password, saltRounds);
-}
-
-async function createUser(username, password){ //funzione che associa username e password hashed
-  const passwordHash = await hashPassword(password);
-
-  const user = { //crea oggetto user
-    username: username,
-    passwordHash: passwordHash
-  };
-  //salva oggetto nel database
-}
-async function verifyPassword(inputPassword, storedHash){
-  const math = await bcrypt.compare(inputPassword, storedHash);
-  return match;
-}*/
-
 
 //ora che ha fatto login, ricevi data e orario
 //controlla se disponibile e inserisci nel  database 

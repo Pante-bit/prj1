@@ -33,7 +33,7 @@ if(submitLoginButton){
 
     if(data.success){
         localStorage.setItem(
-            "utente",
+            username,
             loginIdentifier
         );
         window.location.href = "risorse.html";
@@ -71,7 +71,7 @@ if(submitRegistrationButton){
     alert(data.message);
 
     if(data.success){
-        localStorage.setItem("utente", loginIdentifier);
+        localStorage.setItem(username, loginIdentifier);
         window.location.href = "risorse.html";
     }
 });
@@ -90,7 +90,7 @@ bookButtons.forEach((bookButton) => {
         const card = bookButton.closest(".card");
         const titolo = card.querySelector(".titolo").textContent.trim();
         const descrizione = card.querySelector(".descrizione").textContent.trim();
-        const utente = localStorage.getItem("utente");
+        const utente = localStorage.getItem(username);
 
         if (!utente) {
             alert("Devi effettuare il login prima di prenotare");
