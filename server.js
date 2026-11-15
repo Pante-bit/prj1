@@ -104,8 +104,9 @@ app.post("/api/register", async (req, res) => {
 });
 
 
-app.post("/api/login", (req, res) => {
-  const utente = await db.get("SELECT * FROM users WHERE username = ? OR email = ?", [loginIdrntifier, loginIdentifier]);
+app.post("/api/login", async (req, res) => {
+  const { loginIdentifier, password } = req.body;
+  const utente = await db.get("SELECT * FROM users WHERE username = ? OR email = ?", [loginIdentifier, loginIdentifier]);
   //confronta senza decifrare hash
   if (utente && await bcrypt.compare(password, utente.password)){
     req.session.user.id = utente.id;
@@ -129,15 +130,9 @@ app.post("/api/logout", (req, res) => {
 app.get("/api/me", (req, res) => {
   res.json({username: req.session.username, ruolo: req.session.ruolo
   });
-}
+});
 
 
-//hash è un random fino a 99999999?
-//e associ al username
-//npm install bcrypt
-
-//ora che ha fatto login, ricevi data e orario
-//controlla se disponibile e inserisci nel  database 
 
 app.post("/api/bookings", (req, res) => {
   const {
