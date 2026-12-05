@@ -92,11 +92,6 @@ app.post("/api/register", async (req, res) => {
   req.session.username = username;
   req.session.ruolo = "user";
   res.send("Registrazione completata");
-
-  //database per utente persistente
-
-
-  res.send("Registrazione completata");
 });
 
 
