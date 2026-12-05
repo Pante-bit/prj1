@@ -6,6 +6,18 @@ const personalButton = document.getElementById("personalButton")
 const bookButtons = document.querySelectorAll(".bookButton")
 const deleteButtons = document.querySelectorAll(".deleteButton")
 
+function richiestaPost(url, dati, callback) { //mod 7 slide
+    const x = new XMLHttpRequest();
+    x.onreadystatechange = function () {
+        if (x.readyState == 4) {              // risposta arrivata (DONE)
+            callback(x.status);
+        }
+    };
+    x.open("POST", url); //crea richiesta POST
+    x.setRequestHeader("Content-Type", "application/json"); //assegna valor aheader 
+    x.send(JSON.stringify(dati)); //invia richiesta http con dati in formato JSON
+}
+
 if(loginButton)
 {
     loginButton.addEventListener("click", async () => {
@@ -43,7 +55,7 @@ if(submitRegistrationButton){
     const password = document.getElementById("password").value;
     const ruolo = document.getElementById("ruolo").value;
 
-    richiestaPost("/api/register", { username, email, password, ruolo }, (status, testo) => {
+    richiestaPost("/api/register", { username, email, password, ruolo }, (status) => {
         if(status === 200){
             alert("Registarzione avvenuta con successo");
             window.location.href = "risorse.html";
