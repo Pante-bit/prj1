@@ -67,38 +67,34 @@ function isAdmin(req, res, next) {
   }
   next();
 }
-
+//controlla variabile utenti
 app.post("/api/register", async (req, res) => {
   const {username, email, password, ruolo} = req.body;
 
   //se maca datp, errore
 
   if (!username || !email || !password) {
-    return res.status(400).send("Compila tutti i campi");
-
-    //gestione duplicati, gia esistenti
-  const esistente = utenti.find(u => u.username === username || u.email === email);
-  if(esistente)
-    return res.status(400).send("Username o email già esistenti");
-  }
+    return res.status(400).send("Compila tutti i campi");}
 
   //hash della pasword
   const hashed = await bcrypt.hash(password, 10);
 
   //nuovi utenti sono user non admin
-  utenti.push({ id: nuovoId, username, email, password: hashed, ruolo: "user" });
 
-  //sessioni
+  //sessioni  
+   
+  await db.run("INSERT INTO users (username, email, password, ruolo) VALUES (?, ?, ?, ?)",
+    [username, email, hashed, "user"]
+  );
+  
   const utente = await db.get("SELECT * FROM users WHERE username = ?", [username]);
-  req.session.user.id = utente.id;
+  req.session.userId = utente.id;
   req.session.username = username;
   req.session.ruolo = "user";
   res.send("Registrazione completata");
 
   //database per utente persistente
-  await db.run("INSERT INTO users (username, email, password, ruolo) VALUES (?, ?, ?, ?)",
-    [username, email, hashed, "user"]
-  );
+
 
   res.send("Registrazione completata");
 });
@@ -109,7 +105,7 @@ app.post("/api/login", async (req, res) => {
   const utente = await db.get("SELECT * FROM users WHERE username = ? OR email = ?", [loginIdentifier, loginIdentifier]);
   //confronta senza decifrare hash
   if (utente && await bcrypt.compare(password, utente.password)){
-    req.session.user.id = utente.id;
+    req.session.userId = utente.id;
     req.session.username = utente.username;
     req.session.ruolo = utente.ruolo;
     return res.send("Login effettuato");
