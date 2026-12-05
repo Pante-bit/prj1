@@ -14,36 +14,19 @@ if(loginButton)
 }
 
 if(submitLoginButton){
-    submitLoginButton.addEventListener("click", async () => {
+    submitLoginButton.addEventListener("click", () => {
     const loginIdentifier = document.getElementById("loginIdentifier").value; //uso una sola variabile per email e username
     const password = document.getElementById("password").value;
 
-    const response = await fetch("/api/login", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            loginIdentifier,
-            password
-        })
+    richiestaPost("/api/login", { loginIdentifier, password }, (status, testo) => {
+        if(status === 200){
+            alert("Login effettuato con successo");
+            window.location.href = "risorse.html";
+        }
+        else
+            alert("Credenziali errate, riprova");
     });
-    //const data = await response.json();
-    //alert(data.message);
-
-    //if(data.success){
-    //    localStorage.setItem(
-    //        username,
-    //        loginIdentifier
-   //     );
-    //    window.location.href = "risorse.html";
-    //}
-    alert("Login effettuato con successo");
-    if(status === 200){
-        window.location.href = "risorse.html";
-  }
-  
-});
+    });
 }
 
 if(registrationButton){
@@ -60,29 +43,15 @@ if(submitRegistrationButton){
     const password = document.getElementById("password").value;
     const ruolo = document.getElementById("ruolo").value;
 
-    const response = await fetch("/api/register", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            username,
-            email,
-            password,
-            ruolo
-        })
+    richiestaPost("/api/register", { username, email, password, ruolo }, (status, testo) => {
+        if(status === 200){
+            alert("Registarzione avvenuta con successo");
+            window.location.href = "risorse.html";
+        }
+        else
+            alert("Errore nella registrazione, riprova");
     });
-    //const data = await response.json();
-    //alert(data.message);
-
-    //if(data.success){
-    //    localStorage.setItem(username, loginIdentifier);
-    //    window.location.href = "risorse.html";}
-    alert("Registarzione avvenuta con successo");
-    if(status === 200){
-       window.location.href = "risorse.html";
-    }
-});
+    });
 }
 
 if(personalButton){
