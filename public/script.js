@@ -28,16 +28,21 @@ if(submitLoginButton){
             password
         })
     });
-    const data = await response.json();
-    alert(data.message);
+    //const data = await response.json();
+    //alert(data.message);
 
-    if(data.success){
-        localStorage.setItem(
-            username,
-            loginIdentifier
-        );
+    //if(data.success){
+    //    localStorage.setItem(
+    //        username,
+    //        loginIdentifier
+   //     );
+    //    window.location.href = "risorse.html";
+    //}
+    alert("Login effettuato con successo");
+    if(status === 200){
         window.location.href = "risorse.html";
-    }
+  }
+  
 });
 }
 
@@ -67,12 +72,15 @@ if(submitRegistrationButton){
             ruolo
         })
     });
-    const data = await response.json();
-    alert(data.message);
+    //const data = await response.json();
+    //alert(data.message);
 
-    if(data.success){
-        localStorage.setItem(username, loginIdentifier);
-        window.location.href = "risorse.html";
+    //if(data.success){
+    //    localStorage.setItem(username, loginIdentifier);
+    //    window.location.href = "risorse.html";}
+    alert("Registarzione avvenuta con successo");
+    if(status === 200){
+       window.location.href = "risorse.html";
     }
 });
 }
