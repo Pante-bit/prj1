@@ -79,9 +79,8 @@ app.post("/api/register", async (req, res) => {
   //hash della pasword
   const hashed = await bcrypt.hash(password, 10);
 
-  //nuovi utenti sono user non admin
-
   //sessioni  
+  //nuovi utenti sono user non admin
    
   await db.run("INSERT INTO users (username, email, password, ruolo) VALUES (?, ?, ?, ?)",
     [username, email, hashed, "user"]
@@ -92,6 +91,11 @@ app.post("/api/register", async (req, res) => {
   req.session.username = username;
   req.session.ruolo = "user";
   res.send("Registrazione completata");
+
+    alert("Registarzione avvenuta con successo");
+  if(status === 200){
+    window.location.href = "risorse.html";
+  }
 });
 
 
@@ -106,6 +110,12 @@ app.post("/api/login", async (req, res) => {
     return res.send("Login effettuato");
   }
   res.status(401).send("Username o password errati");
+
+  alert("Login effettuato con successo");
+  if(status === 200){
+    window.location.href = "risorse.html";
+  }
+  
 });
 
 
