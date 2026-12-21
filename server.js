@@ -33,7 +33,7 @@ let db;
   
   //crea tabella utenti sql
   await db.run(`CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ID INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
     email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
@@ -124,41 +124,39 @@ app.get("/api/me", (req, res) => {
 });
 
 
+//prenotazioni
+
+//crea tabella risorse prenotabili
+await db.run(`CREATE TABLE IF NOT EXISTS resources (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  titolo TEXT NOT NULL,
+  descrizione TEXT NOT NULL,
+  disponibilita INTEGER NOT NULL DEFAULT 1
+    CHECK(disponibilita IN (0, 1))`); //disponibile=1, non disponibile=0, non esiste bool
+
+//crea tabella prenotazioni
+await db.run(`CREATE TABLE IF NOT EXISTS bookings (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  IDutente INTEGER NOT NULL,
+  FOREIGN KEY(IDutente) REFERENCES users(ID),
+  IDRisorsa INTEGER NOT NULL,
+  FOREIGN KEY(IDRisorsa) REFERENCES resources(ID),
+  date TEXT NOT NULL,
+  oraInizio TEXT NOT NULL,
+  oraFine TEXT NOT NULL`);
+
+//mostra solo risorse prenotabili (disponibilita=1)
+
+app.get("/api/resources", async (req, res) => {
+  const resources = await db.get("SELECT * FROM resources WHERE ID=?" [id_risorsa]); //controllo se esiste
+  const resources = await db.all("SELECT * FROM resources WHERE disponibilita = 1"); //controllo se disponibile
+  res.json(resources);
+});
+
+app.get("/api/bookings", isAuthenticated, async (req, res) => {
+});
 
 app.post("/api/bookings", (req, res) => {
-  const {
-    utente,
-    titolo,
-    descrizione
-  } = req.body;
-
-  if (!utente || !titolo || !descrizione) {
-    return res.status(400).json({
-      success: false,
-      message: "Dati della prenotazione incompleti"
-    });
-  }
-
-  prenotazioni.push({
-    id: prenotazioni.length + 1,
-    utente,
-    titolo,
-    descrizione
-  });
-
-  fs.writeFileSync(
-    bookingsFile,
-    JSON.stringify(
-      prenotazioni,
-      null,
-      2
-    )
-  );
-
-  res.json({
-    success: true,
-    message: "Prenotazione registrata"
-  });
 });
 
 app.delete("/api/bookings/:id", (req, res) => {
