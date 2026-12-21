@@ -1,31 +1,20 @@
 <link rel="stylesheet" href="style.css">
 
+<head>
+  <title>Pagina delle Risorse</title>
+</head>
+
 <body>
   <div class="container">
     <div id="Testo">
       <h1>Risorse disponibili</h1>
       <p>Per accedere alle tue risorse prenotate, clicca il bottone:</p>  
       <button id="personalButton">Le mie prenotazioni</button>
-      <p>Ciao "user", queste sono le risorse diponibili:</p>
+      <p>Ciao <span id="username"></span>, queste sono le risorse diponibili:</p>
     </div> 
 
-    <div class="card">
-      <h3 class="titolo">Sala Studio 1</h3>
-      <a class="descrizione">Aula studio da 20 posti</a>
-      <button class="bookButton">Prenota</button>
-    </div>
+    <div id="resourcesList"></div> 
 
-    <div class="card">
-      <h3 class="titolo">Laboratorio A</h3>
-      <a class="descrizione">25 postazioni PC</a>
-      <button class="bookButton">Prenota</button>
-    </div>
-
-    <div class="card">
-      <h3 class="titolo">Aula 1</h3>
-      <a class="descrizione">33 posti liberi</a>
-      <button class="bookButton">Prenota</button>
-    </div>
   </div>
 </body>
 

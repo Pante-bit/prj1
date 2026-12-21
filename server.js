@@ -1,15 +1,3 @@
-//registrarsi  POST /api/register 
-//fare login  POST /api/login
-//vedere lista risorse  GET /api/resources (GET rourses/:id per dettagli)
-//prenotare risorse  POST /api/bookings
-//vedere prenotazioni  GET /api/(my)Bookings
-//cancellare prenotazioni  DELETE /api/bookings/:id
-
-//crea risorsa POST /resources
-//modifica risorsa  POST /resorces/:id
-//elimina risorsa  DELETE /resources/:id
-//visualizza prenotazioni  GET /bookings
-
 const express = require("express");
 const session = require("express-session");
 const bcrypt = require("bcrypt");
@@ -30,15 +18,52 @@ let db;
     filename: "./database.db",
     driver: sqlite3.Database
   });
+
+  await db.run("PRAGMA foreign_keys = ON"); //corrsiponza ID, utenti e risorse esistenti
   
-  //crea tabella utenti sql
+  //crea tabella utenti
   await db.run(`CREATE TABLE IF NOT EXISTS users (
     ID INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
     email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
-    ruolo TEXT NOT NULL DEFAULT 'user'
-  )`);
+    ruolo TEXT NOT NULL DEFAULT 'user')`);
+  
+  //crea tabella risorse prenotabili
+  await db.run(`CREATE TABLE IF NOT EXISTS resources (
+    ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    titolo TEXT NOT NULL,
+    descrizione TEXT NOT NULL,
+    disponibilita INTEGER NOT NULL DEFAULT 1
+      CHECK(disponibilita IN (0, 1)))`); //disponibile=1, non disponibile=0, non esiste bool
+
+  //crea tabella prenotazioni
+  await db.run(`CREATE TABLE IF NOT EXISTS bookings (
+    ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    IDutente INTEGER NOT NULL,
+    IDRisorsa INTEGER NOT NULL,
+    date TEXT NOT NULL,
+    oraInizio TEXT NOT NULL,
+    oraFine TEXT NOT NULL,
+    FOREIGN KEY(IDutente) REFERENCES users(ID),
+    FOREIGN KEY(IDRisorsa) REFERENCES resources(ID))`);
+
+  //crea risorse di esempio poi togli e metti che admin le puo inserire
+    await db.run(`
+      INSERT INTO resources (titolo, descrizione)
+      VALUES ('Aula studio 1', 'Aula con 20 posti')
+  `);
+
+  await db.run(`
+      INSERT INTO resources (titolo, descrizione)
+      VALUES ('Sala riunioni', 'Sala con proiettore e 10 posti')
+  `);
+
+  await db.run(`
+      INSERT INTO resources (titolo, descrizione)
+      VALUES ('Laboratorio informatico', 'Laboratorio con 15 computer')
+  `);
+
   
   //creo admin
   const admin = await db.get("SELECT * FROM users WHERE username = ?", ["admin"]);
@@ -48,12 +73,17 @@ let db;
       ["admin", "admin@example.com", hashed, "admin"]);
   }
    console.log("Database pronto!");
+
+  app.listen(3000, () => {
+    console.log(`Server attivo sulla porta 3000`);
+  });
+  
 })();
 
 //creo middleware, controlli tra host e server con autentificazioni
 
 function isAuthenticated(req, res, next) {
-  if (req.session.username) {
+  if (!req.session.username) {
     return res.status(401).send("Non sei autenticato, fai il login");
   }
   next();
@@ -87,7 +117,7 @@ app.post("/api/register", async (req, res) => {
   );
   
   const utente = await db.get("SELECT * FROM users WHERE username = ?", [username]);
-  req.session.userId = utente.id;
+  req.session.userId = utente.ID;
   req.session.username = username;
   req.session.ruolo = "user";
   res.send("Registrazione completata");
@@ -99,7 +129,7 @@ app.post("/api/login", async (req, res) => {
   const utente = await db.get("SELECT * FROM users WHERE username = ? OR email = ?", [loginIdentifier, loginIdentifier]);
   //confronta senza decifrare hash
   if (utente && await bcrypt.compare(password, utente.password)){
-    req.session.userId = utente.id;
+    req.session.userId = utente.ID;
     req.session.username = utente.username;
     req.session.ruolo = utente.ruolo;
     return res.send("Login effettuato");
@@ -126,29 +156,9 @@ app.get("/api/me", (req, res) => {
 
 //prenotazioni
 
-//crea tabella risorse prenotabili
-await db.run(`CREATE TABLE IF NOT EXISTS resources (
-  ID INTEGER PRIMARY KEY AUTOINCREMENT,
-  titolo TEXT NOT NULL,
-  descrizione TEXT NOT NULL,
-  disponibilita INTEGER NOT NULL DEFAULT 1
-    CHECK(disponibilita IN (0, 1))`); //disponibile=1, non disponibile=0, non esiste bool
-
-//crea tabella prenotazioni
-await db.run(`CREATE TABLE IF NOT EXISTS bookings (
-  ID INTEGER PRIMARY KEY AUTOINCREMENT,
-  IDutente INTEGER NOT NULL,
-  FOREIGN KEY(IDutente) REFERENCES users(ID),
-  IDRisorsa INTEGER NOT NULL,
-  FOREIGN KEY(IDRisorsa) REFERENCES resources(ID),
-  date TEXT NOT NULL,
-  oraInizio TEXT NOT NULL,
-  oraFine TEXT NOT NULL`);
-
 //mostra solo risorse prenotabili (disponibilita=1)
 
 app.get("/api/resources", async (req, res) => {
-  const resources = await db.get("SELECT * FROM resources WHERE ID=?" [id_risorsa]); //controllo se esiste
   const resources = await db.all("SELECT * FROM resources WHERE disponibilita = 1"); //controllo se disponibile
   res.json(resources);
 });
@@ -161,8 +171,4 @@ app.post("/api/bookings", (req, res) => {
 
 app.delete("/api/bookings/:id", (req, res) => {
 
-});
-
-app.listen(3000, () => {
-  console.log(`Server attivo sulla porta 3000`);
 });

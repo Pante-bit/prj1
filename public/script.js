@@ -72,6 +72,8 @@ if(personalButton){
     });
 }
 
+//scrivi funzione caricaRisorse che permette di caricare le risorse disponibili dal server e visualizzarle nella pagina risorse.html
+
 bookButtons.forEach((bookButton) => {
     bookButton.addEventListener("click", async (event) => {
         event.preventDefault();
@@ -119,13 +121,3 @@ deleteButtons.forEach((deleteButton) => {
         window.location.href = "risorse.html";
     });
 });
-
-//id numerico che incrementa
-//username dopo registrazione
-//login con (username o email) e password
-//scelta ruolo nella registrazione 
-//utente id, username, email, password, ruolo
-
-//risorse id, nome, descrizioni, attiva
-//(aule, laboratori, sale, campi)
-//prenotazione id, userId, data, oraInizio, oraFine
