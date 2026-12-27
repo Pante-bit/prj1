@@ -73,69 +73,61 @@ if(personalButton){
 }
 
 //scrivi funzione caricaRisorse che permette di caricare le risorse disponibili dal server e visualizzarle nella pagina risorse.html
+//caricaRegioni e aggiornaRegioni nel modulo 7: una spedisce la richiesta, l'altra aggiorna la pagina. Prima era tutto annidato in una sola.
+//x locale e this nel gestore. Le slide usano una x globale. Appena lanci due richieste insieme (risorse e nome utente), 
+//la seconda sovrascrive la prima. Con const x e this (che nell'handler è la richiesta, come nell'esempio aggiornaProvince) non succede.
+//textContent per i testi. innerHTML = "" serve solo a svuotare la lista, come nella slide sul contenuto degli elementi.
+//Il bottone nasce qui dentro e porta con sé l'id della risorsa. Usa setAttribute/getAttribute (modulo 6), e dentro prenota il this è il bottone cliccato. 
+//Serve per sapere quale risorsa prenotare, cioè la colonna IDRisorsa. prenota per ora è p
+//rovvisoria: mostra solo l'id, per verificare che il collegamento funzioni. Quella vera sarà il passo dopo.
+
 function caricaRisorse() {
-    const x=new XMLHttpRequest();
-    x.onreadystatechange=function(){
-        if(x.readyState==4 && x.status==200){
-            const risorse=JSON.parse(x.responseText);
-            const container=document.getElementById("risorseContainer");
-            container.innerHTML="";
-
-            risorse.forEach((risorsa) => {
-                const card=document.createElement("div");
-                card.className="card";
-
-                const titolo=document.createElement("h3");
-                titolo.className="titolo";
-                titolo.textContent=risorsa.titolo;
-
-                const descrizione=document.createElement("p");
-                descrizione.className="descrizione";
-                descrizione.textContent=risorsa.descrizione;
-
-                card.appendChild(titolo);
-                card.appendChild(descrizione);
-                container.appendChild(card);
-            });
-        }
-    };
-    x.open("GET", "/api/resources", true);
+    const x = new XMLHttpRequest();
+    x.onreadystatechange = aggiornaRisorse;
+    x.open("GET", "/api/resources");
     x.send();
 }
 
-bookButtons.forEach((bookButton) => {
-    bookButton.addEventListener("click", async (event) => {
-        event.preventDefault();
+function aggiornaRisorse() {
+    if (this.readyState == 4 && this.status == 200) {
+        const risorse = JSON.parse(this.responseText);
+        const lista = document.getElementById("resourcesList");
+        lista.innerHTML = "";
 
-        const card = bookButton.closest(".card");
-        const titolo = card.querySelector(".titolo").textContent.trim();
-        const descrizione = card.querySelector(".descrizione").textContent.trim();
+        risorse.forEach(function (risorsa) {
+            const card = document.createElement("div");
+            card.className = "card";
 
-        try {
-            const response = await fetch("/api/bookings", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    titolo,
-                    descrizione
-                })
-            });
+            const titolo = document.createElement("h3");
+            titolo.className = "titolo";
+            titolo.textContent = risorsa.titolo;
 
-            const data = await response.json();
+            const descrizione = document.createElement("p");
+            descrizione.className = "descrizione";
+            descrizione.textContent = risorsa.descrizione;
 
-            alert(data.message);
+            const bottone = document.createElement("button");
+            bottone.className = "bookButton";
+            bottone.textContent = "Prenota";
+            bottone.setAttribute("data-id", risorsa.ID);
+            bottone.addEventListener("click", prenota, false);
 
-            if (response.ok && data.success) {
-                window.location.href = "mieRisorse.html";
-            }
-        } catch (error) {
-            console.error("Errore durante la prenotazione:", error);
-            alert("Impossibile registrare la prenotazione");
-        }
-    });
-});
+            card.appendChild(titolo);
+            card.appendChild(descrizione);
+            card.appendChild(bottone);
+            lista.appendChild(card);
+        });
+    }
+}
+
+function prenota() {
+    alert("Prenoto la risorsa " + this.getAttribute("data-id")); // provvisoria
+}
+
+if (document.getElementById("resourcesList")) {
+    caricaRisorse();
+}
+
 
 deleteButtons.forEach((deleteButton) => {
     deleteButton.addEventListener("click", () => {
