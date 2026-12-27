@@ -111,12 +111,6 @@ bookButtons.forEach((bookButton) => {
         const titolo = card.querySelector(".titolo").textContent.trim();
         const descrizione = card.querySelector(".descrizione").textContent.trim();
 
-        if (!utente) {
-            alert("Devi effettuare il login prima di prenotare");
-            window.location.href = "login.html";
-            return;
-        }
-
         try {
             const response = await fetch("/api/bookings", {
                 method: "POST",
@@ -124,7 +118,6 @@ bookButtons.forEach((bookButton) => {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    utente,
                     titolo,
                     descrizione
                 })
