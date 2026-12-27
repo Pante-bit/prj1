@@ -73,6 +73,35 @@ if(personalButton){
 }
 
 //scrivi funzione caricaRisorse che permette di caricare le risorse disponibili dal server e visualizzarle nella pagina risorse.html
+function caricaRisorse() {
+    const x=new XMLHttpRequest();
+    x.onreadystatechange=function(){
+        if(x.readyState==4 && x.status==200){
+            const risorse=JSON.parse(x.responseText);
+            const container=document.getElementById("risorseContainer");
+            container.innerHTML="";
+
+            risorse.forEach((risorsa) => {
+                const card=document.createElement("div");
+                card.className="card";
+
+                const titolo=document.createElement("h3");
+                titolo.className="titolo";
+                titolo.textContent=risorsa.titolo;
+
+                const descrizione=document.createElement("p");
+                descrizione.className="descrizione";
+                descrizione.textContent=risorsa.descrizione;
+
+                card.appendChild(titolo);
+                card.appendChild(descrizione);
+                container.appendChild(card);
+            });
+        }
+    };
+    x.open("GET", "/api/resources", true);
+    x.send();
+}
 
 bookButtons.forEach((bookButton) => {
     bookButton.addEventListener("click", async (event) => {
@@ -81,7 +110,6 @@ bookButtons.forEach((bookButton) => {
         const card = bookButton.closest(".card");
         const titolo = card.querySelector(".titolo").textContent.trim();
         const descrizione = card.querySelector(".descrizione").textContent.trim();
-        const utente = localStorage.getItem(username);
 
         if (!utente) {
             alert("Devi effettuare il login prima di prenotare");
@@ -121,3 +149,7 @@ deleteButtons.forEach((deleteButton) => {
         window.location.href = "risorse.html";
     });
 });
+
+if (document.getElementById("risorseContainer")) {
+    caricaRisorse();
+}   

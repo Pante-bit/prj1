@@ -163,11 +163,14 @@ app.get("/api/resources", async (req, res) => {
   res.json(resources);
 });
 
-app.get("/api/bookings", isAuthenticated, async (req, res) => {
+app.get("/api/bookings", (req, res) => {
 });
 
-app.post("/api/bookings", (req, res) => {
+
+app.post("/api/bookings", isAuthenticated, async (req, res) => {
+  const IDutente = req.session.userId;
 });
+
 
 app.delete("/api/bookings/:id", (req, res) => {
 
