@@ -88,6 +88,7 @@ function caricaRisorse() {
     x.send();
 }
 
+//creo elementi html per ogni risorsa e li inserisco nella pagina. Creo un div con classe card, dentro ci metto titolo, descrizione, bottone prenota, data e ora.
 function aggiornaRisorse() {
     if (this.readyState == 4 && this.status == 200) {
         const risorse = JSON.parse(this.responseText);
@@ -109,11 +110,29 @@ function aggiornaRisorse() {
             const bottone = document.createElement("button");
             bottone.className = "bookButton";
             bottone.textContent = "Prenota";
-            bottone.setAttribute("data-id", risorsa.ID);
+            bottone.setAttribute("risorsa-id", risorsa.ID);
             bottone.addEventListener("click", prenota, false);
 
+            const data= document.createElement("input");
+            data.type="date";
+            data.id="data -" + risorsa.ID; //evitiamo ambiguita per risorse diverse
+
+            const oraInizio= document.createElement("input");
+            oraInizio.type="time";
+            oraInizio.id="OraInizio -" + risorsa.ID;
+
+            const oraFine= document.createElement("input");
+            oraFine.type="time";
+            oraFine.id="OraFine -" + risorsa.ID;
+
+            //inserisco elementi nella pagina
             card.appendChild(titolo);
             card.appendChild(descrizione);
+
+            card.appendChild(data);
+            card.appendChild(oraInizio);
+            card.appendChild(oraFine);
+
             card.appendChild(bottone);
             lista.appendChild(card);
         });
@@ -121,7 +140,17 @@ function aggiornaRisorse() {
 }
 
 function prenota() {
-    alert("Prenoto la risorsa " + this.getAttribute("data-id")); // provvisoria
+
+    const idRisorsa = this.getAttribute("risorsa-id");
+
+    const data = document.getElementById("data").value;
+    const oraInizio = document.getElementById("OraInizio").value;
+    const oraFine = document.getElementById("OraFine").value;
+
+    alert("Prenoto la risorsa: " + idRisorsa +
+        " con data: " + data +
+        " e orario: " + oraInizio + " - " + oraFine
+    ); //allert prenotazione eseguita
 }
 
 if (document.getElementById("resourcesList")) {

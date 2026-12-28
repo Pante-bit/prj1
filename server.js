@@ -44,12 +44,13 @@ let db;
     IDRisorsa INTEGER NOT NULL,
     date TEXT NOT NULL,
     oraInizio TEXT NOT NULL,
-    oraFine TEXT NOT NULL,
+    oraFine TEXT NOT NULL
+      CHECK(oraInizio < oraFine),
     FOREIGN KEY(IDutente) REFERENCES users(ID),
     FOREIGN KEY(IDRisorsa) REFERENCES resources(ID))`);
 
   //crea risorse di esempio poi togli e metti che admin le puo inserire
-    await db.run(`
+  await db.run(`
       INSERT INTO resources (titolo, descrizione)
       VALUES ('Aula studio 1', 'Aula con 20 posti')
   `);
