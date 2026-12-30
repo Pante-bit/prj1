@@ -102,8 +102,7 @@ function isAdmin(req, res, next) {
 app.post("/api/register", async (req, res) => {
   const {username, email, password, ruolo} = req.body;
 
-  //se maca datp, errore
-
+  //se manca datp, errore
   if (!username || !email || !password) {
     return res.status(400).send("Compila tutti i campi");}
 
@@ -164,12 +163,19 @@ app.get("/api/resources", async (req, res) => {
   res.json(resources);
 });
 
-app.get("/api/bookings", (req, res) => {
-});
-
+//prendi risorse e invia al database
 
 app.post("/api/bookings", isAuthenticated, async (req, res) => {
   const IDutente = req.session.userId;
+
+  const {idRiso0rsa, data, oraInizio, oraFine} = req.body;
+
+  console.log(IDutente, idRisorsa, data, oraInizio, oraFine);
+
+  res.send("Prenotazione effettuata");
+});
+
+app.get("/api/bookings", (req, res) => {
 });
 
 

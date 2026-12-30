@@ -115,15 +115,15 @@ function aggiornaRisorse() {
 
             const data= document.createElement("input");
             data.type="date";
-            data.id="data -" + risorsa.ID; //evitiamo ambiguita per risorse diverse
+            data.id="data-" + risorsa.ID; //evitiamo ambiguita per risorse diverse
 
             const oraInizio= document.createElement("input");
             oraInizio.type="time";
-            oraInizio.id="OraInizio -" + risorsa.ID;
+            oraInizio.id="OraInizio-" + risorsa.ID;
 
             const oraFine= document.createElement("input");
             oraFine.type="time";
-            oraFine.id="OraFine -" + risorsa.ID;
+            oraFine.id="OraFine-" + risorsa.ID;
 
             //inserisco elementi nella pagina
             card.appendChild(titolo);
@@ -143,14 +143,24 @@ function prenota() {
 
     const idRisorsa = this.getAttribute("risorsa-id");
 
-    const data = document.getElementById("data").value;
-    const oraInizio = document.getElementById("OraInizio").value;
-    const oraFine = document.getElementById("OraFine").value;
+    const data = document.getElementById("data-" + idRisorsa).value;
+    const oraInizio = document.getElementById("OraInizio-" + idRisorsa).value;
+    const oraFine = document.getElementById("OraFine-" + idRisorsa).value;
 
     alert("Prenoto la risorsa: " + idRisorsa +
         " con data: " + data +
         " e orario: " + oraInizio + " - " + oraFine
     ); //allert prenotazione eseguita
+
+    richiestaPost("/api/resoiurces",
+        {idRisorsa, data, oraInizio, oraFine}, (status) => {
+            if(status === 200){
+                alert("Prenotazione avvenuta con successo");
+                window.location.href = "mieRisorse.html"; //bho si puo anmche togliere
+            }
+            else
+                alert("Errore nella prenotazione, riprova")
+    });
 }
 
 if (document.getElementById("resourcesList")) {
