@@ -152,7 +152,7 @@ function prenota() {
         " e orario: " + oraInizio + " - " + oraFine
     ); //allert prenotazione eseguita
 
-    richiestaPost("/api/resources",
+    richiestaPost("/api/bookings",
         {idRisorsa, data, oraInizio, oraFine}, (status) => {
             if(status === 200){
                 alert("Prenotazione avvenuta con successo");
