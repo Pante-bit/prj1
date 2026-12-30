@@ -170,14 +170,8 @@ app.post("/api/bookings", isAuthenticated, async (req, res) => {
   console.log("1. Entro nella rotta POST");
   const IDutente = req.session.userId;
   console.log("2. IDutente:", IDutente);
-  const {idRiso0rsa, data, oraInizio, oraFine} = req.body;
+  const {idRisorsa, data, oraInizio, oraFine} = req.body;
   console.log("3. Dati ricevuti:", idRisorsa, data, oraInizio, oraFine);
 
   res.send("Prenotazione effettuata");
-});
-
-app.get("/api/bookings", (req, res) => {
-});
-
-app.delete("/api/bookings/:id", (req, res) => {
 });
