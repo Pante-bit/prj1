@@ -166,6 +166,8 @@ app.get("/api/resources", async (req, res) => {
 //prendi risorse e invia al database
 
 app.post("/api/bookings", isAuthenticated, async (req, res) => {
+
+  console .log("Prenotazione ricevuta");
   const IDutente = req.session.userId;
 
   const {idRiso0rsa, data, oraInizio, oraFine} = req.body;
