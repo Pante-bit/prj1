@@ -167,11 +167,30 @@ app.get("/api/resources", async (req, res) => {
 
 app.post("/api/bookings", isAuthenticated, async (req, res) => {
 
-  console.log("1. Entro nella rotta POST");
+//recupera IDutente e dati dal frontend
   const IDutente = req.session.userId;
-  console.log("2. IDutente:", IDutente);
   const {idRisorsa, data, oraInizio, oraFine} = req.body;
-  console.log("3. Dati ricevuti:", idRisorsa, data, oraInizio, oraFine);
 
-  res.send("Prenotazione effettuata");
+//controllo che tutti i campi siano compilati
+  if (!idRisorsa || !data || !oraInizio || !oraFine) {
+    return res.status(400).send("Compila tutti i campi");
+  }
+//verifica oraInizio>oraFine
+  if(oraInizio >= oraFine){
+    return res.status(400).send("Orario di inizio deve essere precedente a quello di fine");
+  }
+
+//controllo se risorsa esiste e attiva
+  const risorsa = await db.get("SELECT * FROM resources WHERE ID = ?", [idRisorsa]);
+
+  if (!risorsa) {
+    return res.status(404).send("Risorsa non trovata");
+  }
+
+//ionserisci prenotazione nella tabella bookings
+  await db.run("INSERT INTO bookings (IDutente, IDRisorsa, date, oraInizio, oraFine) VALUES (?, ?, ?, ?, ?)",
+    [IDutente, idRisorsa, data, oraInizio, oraFine]
+  );
+  
+  res.status(200).send("Prenotazione effettuata");
 });
