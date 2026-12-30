@@ -167,12 +167,11 @@ app.get("/api/resources", async (req, res) => {
 
 app.post("/api/bookings", isAuthenticated, async (req, res) => {
 
-  console.log("Prenotazione ricevuta");
+  console.log("1. Entro nella rotta POST");
   const IDutente = req.session.userId;
-
+  console.log("2. IDutente:", IDutente);
   const {idRiso0rsa, data, oraInizio, oraFine} = req.body;
-
-  console.log(IDutente, idRisorsa, data, oraInizio, oraFine);
+  console.log("3. Dati ricevuti:", idRisorsa, data, oraInizio, oraFine);
 
   res.send("Prenotazione effettuata");
 });
@@ -180,7 +179,5 @@ app.post("/api/bookings", isAuthenticated, async (req, res) => {
 app.get("/api/bookings", (req, res) => {
 });
 
-
 app.delete("/api/bookings/:id", (req, res) => {
-
 });
