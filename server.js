@@ -167,7 +167,7 @@ app.get("/api/resources", async (req, res) => {
 
 app.post("/api/bookings", isAuthenticated, async (req, res) => {
 
-  console .log("Prenotazione ricevuta");
+  console.log("Prenotazione ricevuta");
   const IDutente = req.session.userId;
 
   const {idRiso0rsa, data, oraInizio, oraFine} = req.body;
