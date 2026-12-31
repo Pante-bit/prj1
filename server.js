@@ -163,6 +163,7 @@ app.get("/api/resources", async (req, res) => {
   res.json(resources);
 });
 
+
 //prendi risorse e invia al database
 
 app.post("/api/bookings", isAuthenticated, async (req, res) => {
@@ -193,4 +194,11 @@ app.post("/api/bookings", isAuthenticated, async (req, res) => {
   );
   
   res.status(200).send("Prenotazione effettuata");
+});
+
+app.get("/api/bookings", isAuthenticated, async (req, res) => {
+
+  const IDutente = req.session.userId; //recupera utente autenticato
+  const bookings = await db.all("SELECT * FROM bookings WHERE IDutente = ?", [IDutente]); //recupera prenotazione dell'utente
+  res.json(bookings); //restituisci risultati
 });

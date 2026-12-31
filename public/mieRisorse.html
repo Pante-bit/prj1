@@ -1,16 +1,22 @@
-<link rel="stylesheet" href="style.css">
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <title>Pagina delle Risorse</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
+</head>
 
 <body>
   <div class="container">
     <div id="Testo">
-      <h1>Ecco le tue prenotazioni</h1>
-      <p>Ciao "user", queste sono le tue prenotazioni</p>
+      <h1>Area Personale</h1>
+      <p>Ciao <span id="username"></span> queste sono le tue prenotazioni, per cancellarne una, premi il bottone:</p>  
     </div> 
 
-    <div class="card">
-      <button class="deleteButton">Cancella</button>
-    </div>
+    <div id="bookingList"></div> 
+
   </div>
 </body>
 
-<script type="module" src="script.js"></script> 
+</html>

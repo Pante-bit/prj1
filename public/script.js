@@ -167,13 +167,20 @@ if (document.getElementById("resourcesList")) {
     caricaRisorse();
 }
 
-
-deleteButtons.forEach((deleteButton) => {
-    deleteButton.addEventListener("click", () => {
-        window.location.href = "risorse.html";
-    });
-});
-
 if (document.getElementById("risorseContainer")) {
     caricaRisorse();
 }   
+
+function caricaMieRisorse() {
+    
+}
+
+function aggiornaMieRisorse() {
+    
+    //creo bottone dinamico per la cancellazione
+    const bottoneC = document.createElement("button");
+    bottoneC.className = "deleteButton";
+    bottoneC.textContent = "Cancella";
+    bottoneC.setAttribute("prenotazione-id", prenotazione.ID);
+    bottoneC.addEventListener("click", cancella, false);
+}
