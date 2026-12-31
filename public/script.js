@@ -171,16 +171,58 @@ if (document.getElementById("risorseContainer")) {
     caricaRisorse();
 }   
 
-function caricaMieRisorse() {
-    
+function caricaPrenotazioni() {
+    const x = new XMLHttpRequest();
+    x.onreadystatechange = aggiornaPrenotazioni;
+    x.open("GET", "/api/mybookings");
+    x.send();
 }
 
-function aggiornaMieRisorse() {
-    
-    //creo bottone dinamico per la cancellazione
-    const bottoneC = document.createElement("button");
-    bottoneC.className = "deleteButton";
-    bottoneC.textContent = "Cancella";
-    bottoneC.setAttribute("prenotazione-id", prenotazione.ID);
-    bottoneC.addEventListener("click", cancella, false);
+function aggiornaPrenotazioni() {
+
+    if (this.readyState == 4 && this.status == 200) { //richiesta completata con successo
+
+        const prenotazioni = JSON.parse(this.responseText);
+        const lista = document.getElementById("bookingsList");
+        lista.innerHTML = "";
+
+        prenotazioni.forEach(function (prenotazione) {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const risorsa = document.createElement("p");
+            risorsa.textContent = "Risorsa: " + prenotazione.titolo;
+
+            const data= document.createElement("input");
+            data.type="date";
+            data.id="data: " + prenotazione.ID; //evitiamo ambiguita per risorse diverse
+
+            const orario= document.createElement("input");
+            orario.type="time";
+            orario.id="Orario: " + prenotazione.oraInizio + " - " + prenotazione.oraFine;
+
+            //creo bottone dinamico per la cancellazione
+            const bottoneC = document.createElement("button");
+            bottoneC.className = "deleteButton";
+            bottoneC.textContent = "Cancella";
+            bottoneC.setAttribute("prenotazione-id", prenotazione.ID);
+            bottoneC.addEventListener("click", cancella, false);       
+
+            //inserisco elementi nella pagina
+            card.appendChild(risorsa);
+            card.appendChild(data);
+            card.appendChild(orario);
+            lista.appendChild(card);
+            card.appendChild(bottoneC);
+        });
+    }
+}
+
+if (document.getElementById("bookingsList")) {
+    caricaPrenotazioni();
+}
+
+function cancella() {
+    alert("Cancello la prenotazione: " + this.getAttribute("prenotazione-id"));
+    // Qui puoi aggiungere il codice per effettivamente cancellare la prenotazione
 }
