@@ -91,6 +91,7 @@ if(adminButton){
 //funzione creazione risorse se autenticato come admin, collegata a asmin.html
 function aggiungiRisorsa() {
     
+    alert("Aggiungo la risorsa"); //test per verificare che il bottone funzioni
     const titolo = document.getElementById("titolo").value;
     const descrizione = document.getElementById("descrizione").value;
 
