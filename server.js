@@ -74,13 +74,14 @@ function isAuthenticated(req, res, next) {
 }
 //se non trova username, user senza login, 401, return
 //altrimenti next, controlli se e admin
-  
+//middleware per controllare se l'utente è admin
 function isAdmin(req, res, next) {
   if (req.session.ruolo !== "admin") {
     return res.status(403).send("Non sei autorizzato");
   }
   next();
 }
+
 //controlla variabile utenti
 app.post("/api/register", async (req, res) => {
   const {username, email, password} = req.body;

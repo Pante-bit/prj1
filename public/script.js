@@ -6,6 +6,7 @@ const personalButton = document.getElementById("personalButton")
 const bookButtons = document.querySelectorAll(".bookButton")
 const deleteButtons = document.querySelectorAll(".deleteButton")
 const adminButton = document.getElementById("adminButton")
+const aggiungiRisorsaButton = document.getElementById("aggiungiRisorsa");
 
 function richiestaPost(url, dati, callback) { //mod 7 slide
     const x = new XMLHttpRequest();
@@ -54,7 +55,6 @@ if(submitRegistrationButton){
     const username = document.getElementById("username").value;
     const email = document.getElementById("email").value;
     const password = document.getElementById("password").value;
-    const ruolo = document.getElementById("ruolo").value;
 
     richiestaPost("/api/register", { username, email, password}, (status) => {
         if(status === 200){
@@ -91,11 +91,6 @@ if(adminButton){
 //funzione creazione risorse se autenticato come admin, collegata a asmin.html
 function aggiungiRisorsa() {
     
-    const aggiungiRisorsaButton = document.getElementById("aggiungiRisorsa");
-
-    if(aggiungiRisorsaButton)
-        aggiungiRisorsaButton.addEventListener("click", aggiungiRisorsa);
-
     const titolo = document.getElementById("titolo").value;
     const descrizione = document.getElementById("descrizione").value;
 
@@ -105,9 +100,10 @@ function aggiungiRisorsa() {
             window.location.href = "risorse.html";
         }
         else
-            alert("Errore nell'aggiunta della risorsa, riprova");
+            alert("Errore nell'aggiunta della risorsa, riprova" + status);
     });
-}
+}    
+
 
 function caricaRisorse() {
     const x = new XMLHttpRequest();
@@ -191,10 +187,6 @@ function prenota() {
     });
 }
 
-if (document.getElementById("resourcesList")) {
-    caricaRisorse();
-}
-
 function caricaPrenotazioni() {
     const x = new XMLHttpRequest();
     x.onreadystatechange = aggiornaPrenotazioni;
@@ -240,11 +232,19 @@ function aggiornaPrenotazioni() {
     }
 }
 
-if (document.getElementById("bookingsList")) {
-    caricaPrenotazioni();
-}
-
 function cancella() {
     alert("Cancello la prenotazione: " + this.getAttribute("prenotazione-id"));
     // Qui puoi aggiungere il codice per effettivamente cancellare la prenotazione
 }
+
+
+
+if (document.getElementById("aggiungiRisorsaButton"))
+        aggiungiRisorsaButton.addEventListener("click", aggiungiRisorsa);
+
+
+if (document.getElementById("bookingsList"))
+    caricaPrenotazioni();
+
+if (document.getElementById("resourcesList"))
+    caricaRisorse();
