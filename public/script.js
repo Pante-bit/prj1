@@ -191,10 +191,10 @@ function aggiornaPrenotazioni() {
             card.className = "card";
 
             const risorsa = document.createElement("p");
-            risorsa.textContent = "Risorsa: " + prenotazione.titolo;
+            risorsa.textContent = "Risorsa: " + prenotazione.titolo + " (ID: " + prenotazione.ID + ")"; //evitiamo ambiguita per risorse diverse
 
             const data= document.createElement("p");
-            data.textContent="data: " + prenotazione.ID; //evitiamo ambiguita per risorse diverse
+            data.textContent="data: " + prenotazione.data; //evitiamo ambiguita per risorse diverse
 
             const orario= document.createElement("p");
             orario.textContent="Orario: " + prenotazione.oraInizio + " - " + prenotazione.oraFine;
