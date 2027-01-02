@@ -193,13 +193,11 @@ function aggiornaPrenotazioni() {
             const risorsa = document.createElement("p");
             risorsa.textContent = "Risorsa: " + prenotazione.titolo;
 
-            const data= document.createElement("input");
-            data.type="date";
-            data.id="data: " + prenotazione.ID; //evitiamo ambiguita per risorse diverse
+            const data= document.createElement("p");
+            data.textContent="data: " + prenotazione.ID; //evitiamo ambiguita per risorse diverse
 
-            const orario= document.createElement("input");
-            orario.type="time";
-            orario.id="Orario: " + prenotazione.oraInizio + " - " + prenotazione.oraFine;
+            const orario= document.createElement("p");
+            orario.textContent="Orario: " + prenotazione.oraInizio + " - " + prenotazione.oraFine;
 
             //creo bottone dinamico per la cancellazione
             const bottoneC = document.createElement("button");

@@ -199,6 +199,10 @@ app.post("/api/bookings", isAuthenticated, async (req, res) => {
 app.get("/api/bookings", isAuthenticated, async (req, res) => {
 
   const IDutente = req.session.userId; //recupera utente autenticato
-  const bookings = await db.all("SELECT * FROM bookings WHERE IDutente = ?", [IDutente]); //recupera prenotazione dell'utente
+  const bookings = await db.all(
+    `SELECT b.ID, r.titolo, b.date, b.oraInizio, b.oraFine
+     FROM bookings AS b
+     JOIN resources AS r ON b.IDRisorsa = r.ID
+     WHERE b.IDutente = ?`, [IDutente]); //recupera prenotazione dell'utente
   res.json(bookings); //restituisci risultati
 });
