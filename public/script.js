@@ -174,7 +174,7 @@ if (document.getElementById("risorseContainer")) {
 function caricaPrenotazioni() {
     const x = new XMLHttpRequest();
     x.onreadystatechange = aggiornaPrenotazioni;
-    x.open("GET", "/api/mybookings");
+    x.open("GET", "/api/bookings");
     x.send();
 }
 
