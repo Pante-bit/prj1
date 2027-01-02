@@ -55,7 +55,7 @@ if(submitRegistrationButton){
     const password = document.getElementById("password").value;
     const ruolo = document.getElementById("ruolo").value;
 
-    richiestaPost("/api/register", { username, email, password, ruolo }, (status) => {
+    richiestaPost("/api/register", { username, email, password}, (status) => {
         if(status === 200){
             alert("Registarzione avvenuta con successo");
             window.location.href = "risorse.html";
@@ -80,6 +80,27 @@ if(personalButton){
 //Il bottone nasce qui dentro e porta con sé l'id della risorsa. Usa setAttribute/getAttribute (modulo 6), e dentro prenota il this è il bottone cliccato. 
 //Serve per sapere quale risorsa prenotare, cioè la colonna IDRisorsa. prenota per ora è p
 //rovvisoria: mostra solo l'id, per verificare che il collegamento funzioni. Quella vera sarà il passo dopo.
+
+//funzione creazione risorse se autenticato come admin, collegata a asmin.html
+function aggiungiRisorsa() {
+    
+    const aggiungiRisorsaButton = document.getElementById("aggiungiRisorsa");
+
+    if(aggiungiRisorsaButton)
+        aggiungiRisorsaButton.addEventListener("click", () => {aggiungiRisorsa()});
+
+    const titolo = document.getElementById("titolo").value;
+    const descrizione = document.getElementById("descrizione").value;
+
+    richiestaPost("/api/resources", { titolo, descrizione }, (status) => {
+        if(status === 200){
+            alert("Risorsa aggiunta con successo");
+            window.location.href = "risorse.html";
+        }
+        else
+            alert("Errore nell'aggiunta della risorsa, riprova");
+    });
+}
 
 function caricaRisorse() {
     const x = new XMLHttpRequest();
@@ -166,10 +187,6 @@ function prenota() {
 if (document.getElementById("resourcesList")) {
     caricaRisorse();
 }
-
-if (document.getElementById("risorseContainer")) {
-    caricaRisorse();
-}   
 
 function caricaPrenotazioni() {
     const x = new XMLHttpRequest();

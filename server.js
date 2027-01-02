@@ -42,36 +42,19 @@ let db;
     ID INTEGER PRIMARY KEY AUTOINCREMENT,
     IDutente INTEGER NOT NULL,
     IDRisorsa INTEGER NOT NULL,
-    date TEXT NOT NULL,
+    data TEXT NOT NULL,
     oraInizio TEXT NOT NULL,
     oraFine TEXT NOT NULL
       CHECK(oraInizio < oraFine),
     FOREIGN KEY(IDutente) REFERENCES users(ID),
     FOREIGN KEY(IDRisorsa) REFERENCES resources(ID))`);
-
-  //crea risorse di esempio poi togli e metti che admin le puo inserire
-  await db.run(`
-      INSERT INTO resources (titolo, descrizione)
-      VALUES ('Aula studio 1', 'Aula con 20 posti')
-  `);
-
-  await db.run(`
-      INSERT INTO resources (titolo, descrizione)
-      VALUES ('Sala riunioni', 'Sala con proiettore e 10 posti')
-  `);
-
-  await db.run(`
-      INSERT INTO resources (titolo, descrizione)
-      VALUES ('Laboratorio informatico', 'Laboratorio con 15 computer')
-  `);
-
   
   //creo admin
   const admin = await db.get("SELECT * FROM users WHERE username = ?", ["admin"]);
   if (!admin) {
     const hashed = await bcrypt.hash("admin", 10);
     await db.run("INSERT INTO users (username, email, password, ruolo) VALUES (?, ?, ?, ?)", 
-      ["admin", "admin@example.com", hashed, "admin"]);
+      ["admin", "admin@mail.com", hashed, "admin"]);
   }
    console.log("Database pronto!");
 
@@ -100,7 +83,7 @@ function isAdmin(req, res, next) {
 }
 //controlla variabile utenti
 app.post("/api/register", async (req, res) => {
-  const {username, email, password, ruolo} = req.body;
+  const {username, email, password} = req.body;
 
   //se manca datp, errore
   if (!username || !email || !password) {
@@ -163,6 +146,15 @@ app.get("/api/resources", async (req, res) => {
   res.json(resources);
 });
 
+app.post("/api/resources", isAuthenticated, isAdmin, async (req, res) => { //verifico che sia autenticato e admin
+  const { titolo, descrizione } = req.body;
+  if (!titolo || !descrizione) {
+    return res.status(400).send("Compila tutti i campi");
+  }
+  await db.run("INSERT INTO resources (titolo, descrizione) VALUES (?, ?)", [titolo, descrizione]);
+  res.send("Risorsa creata con successo");
+});
+
 
 //prendi risorse e invia al database
 
@@ -189,7 +181,7 @@ app.post("/api/bookings", isAuthenticated, async (req, res) => {
   }
 
 //ionserisci prenotazione nella tabella bookings
-  await db.run("INSERT INTO bookings (IDutente, IDRisorsa, date, oraInizio, oraFine) VALUES (?, ?, ?, ?, ?)",
+  await db.run("INSERT INTO bookings (IDutente, IDRisorsa, data, oraInizio, oraFine) VALUES (?, ?, ?, ?, ?)",
     [IDutente, idRisorsa, data, oraInizio, oraFine]
   );
   
@@ -200,7 +192,7 @@ app.get("/api/bookings", isAuthenticated, async (req, res) => {
 
   const IDutente = req.session.userId; //recupera utente autenticato
   const bookings = await db.all(
-    `SELECT b.ID, r.titolo, b.date, b.oraInizio, b.oraFine
+    `SELECT b.ID, r.titolo, b.data, b.oraInizio, b.oraFine
      FROM bookings AS b
      JOIN resources AS r ON b.IDRisorsa = r.ID
      WHERE b.IDutente = ?`, [IDutente]); //recupera prenotazione dell'utente
