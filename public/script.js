@@ -3,8 +3,8 @@ const loginButton = document.getElementById("loginButton")
 const submitLoginButton = document.getElementById("submitLogin")
 const submitRegistrationButton = document.getElementById("submitRegistration")
 const personalButton = document.getElementById("personalButton")
-const bookButtons = document.querySelectorAll(".bookButton")
-const deleteButtons = document.querySelectorAll(".deleteButton")
+const bookButtons = document.querySelectorAll("bookButton")
+const deleteButtons = document.querySelectorAll("deleteButton")
 const adminButton = document.getElementById("adminButton")
 const aggiungiRisorsaButton = document.getElementById("aggiungiRisorsa");
 
@@ -240,7 +240,7 @@ function cancella() {
 
 
 
-if (document.getElementById("aggiungiRisorsaButton"))
+if (document.getElementById("aggiungiRisorsa"))
         aggiungiRisorsaButton.addEventListener("click", aggiungiRisorsa);
 
 
