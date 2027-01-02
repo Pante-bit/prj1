@@ -5,6 +5,7 @@ const submitRegistrationButton = document.getElementById("submitRegistration")
 const personalButton = document.getElementById("personalButton")
 const bookButtons = document.querySelectorAll(".bookButton")
 const deleteButtons = document.querySelectorAll(".deleteButton")
+const adminButton = document.getElementById("adminButton")
 
 function richiestaPost(url, dati, callback) { //mod 7 slide
     const x = new XMLHttpRequest();
@@ -72,6 +73,12 @@ if(personalButton){
     });
 }
 
+if(adminButton){
+    adminButton.addEventListener("click", () => {
+        window.location.href = "admin.html";
+    });
+}
+
 //scrivi funzione caricaRisorse che permette di caricare le risorse disponibili dal server e visualizzarle nella pagina risorse.html
 //caricaRegioni e aggiornaRegioni nel modulo 7: una spedisce la richiesta, l'altra aggiorna la pagina. Prima era tutto annidato in una sola.
 //x locale e this nel gestore. Le slide usano una x globale. Appena lanci due richieste insieme (risorse e nome utente), 
@@ -87,7 +94,7 @@ function aggiungiRisorsa() {
     const aggiungiRisorsaButton = document.getElementById("aggiungiRisorsa");
 
     if(aggiungiRisorsaButton)
-        aggiungiRisorsaButton.addEventListener("click", () => {aggiungiRisorsa()});
+        aggiungiRisorsaButton.addEventListener("click", aggiungiRisorsa);
 
     const titolo = document.getElementById("titolo").value;
     const descrizione = document.getElementById("descrizione").value;
